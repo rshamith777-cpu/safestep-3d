@@ -1,0 +1,14 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.vite/
+
+# Rust build artifacts
+wasm-safety/target/
+src/wasm/.gitignore
+
+# Local environment & OS files
+.env
+.env.local
+.DS_Store
+Thumbs.db

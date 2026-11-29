@@ -1,0 +1,22 @@
+{
+  "name": "safestep-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SafeStep 3D — Elder-Friendly Home Fall-Risk & Night-Lighting Digital Twin",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "wasm": "wasm-pack build wasm-safety --target web --out-dir ../src/wasm"
+  },
+  "dependencies": {
+    "gsap": "^3.12.7",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

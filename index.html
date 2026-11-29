@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeStep 3D — Elder-Friendly Home Fall-Risk &amp; Night-Lighting Twin</title>
+    <meta
+      name="description"
+      content="Zero-API-key, browser-native 3D digital twin powered by Rust WebAssembly and Three.js to audit elderly night-time fall risks, 2:00 AM lighting, and acoustic decibel comfort."
+    />
+    <meta name="theme-color" content="#0a0f1a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta property="og:title" content="SafeStep 3D — Elder-Friendly Home Fall-Risk Twin" />
+    <meta
+      property="og:description"
+      content="Map your room in 30 seconds, visualize 2:00 AM lighting & acoustic decibels, and export an itemized ₹ hardware checklist."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SafeStep 3D — Home Fall-Risk & Acoustic Twin" />
+    <meta
+      name="twitter:description"
+      content="Zero-API-key 3D digital twin powered by Rust WASM & Three.js for elder home safety."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="theme-night">
+    <!-- Choreographed Cinematic Preloader -->
+    <div id="loader" class="loader" aria-live="polite">
+      <canvas id="loader-video-canvas" class="loader-video-canvas" aria-hidden="true"></canvas>
+      <div class="loader-inner">
+        <div class="loader-eyebrow">CODE FOR CHANGE · SPATIAL &amp; ACOUSTIC TWIN</div>
+        <div class="loader-title-row">
+          <span class="loader-brand">SAFESTEP 3D</span>
+          <span class="loader-counter" id="loader-counter">0%</span>
+        </div>
+        <div class="loader-bar-track">
+          <div class="loader-bar-fill" id="loader-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WebGL Context Lost Recovery Banner -->
+    <div id="webgl-lost-banner" class="webgl-banner" role="alert" aria-hidden="true">
+      <span>3D graphics context paused by browser. Restoring hardware acceleration…</span>
+    </div>
+
+    <!-- Subtle SVG Film Grain Overlay -->
+    <svg class="grain-overlay" aria-hidden="true">
+      <filter id="safestep-grain">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.8"
+          numOctaves="3"
+          stitchTiles="stitch"
+        />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#safestep-grain)" />
+    </svg>
+
+    <!-- Fullscreen 3D Canvas -->
+    <main id="canvas-container" class="canvas-container" aria-label="3D Home Digital Twin"></main>
+
+    <!-- Left Vertical Zoom Rail (Matches Mockup) -->
+    <div class="zoom-rail" aria-label="Camera Zoom">
+      <span class="zoom-mark">+</span>
+      <input id="zoom-slider" class="zoom-slider" type="range" min="18" max="54" value="40" aria-label="Zoom Distance" />
+      <span class="zoom-mark">−</span>
+    </div>
+
+    <!-- Top-Left Quiet Brand -->
+    <div class="brand-float" aria-label="SafeStep 3D">
+      <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="24" height="24" rx="8" stroke="currentColor" stroke-width="1.8" />
+        <path d="M8 18L13 13L16 16L20 10" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="20" cy="10" r="2" fill="#fbbf24" />
+      </svg>
+      <div>
+        <div class="brand-name">SAFESTEP 3D</div>
+        <div class="brand-sub" id="brand-mode-sub">Main 3D Safety Audit</div>
+      </div>
+    </div>
+
+    <!-- Top-Center Minimal Telemetry Capsule (Matches Mockup 1 & 2) -->
+    <header class="hud-top" id="hud-top">
+      <div class="dynamic-island glass-surface">
+        <!-- Safety Score Donut -->
+        <div class="safety-gauge" id="safety-gauge" aria-label="Safety Score">
+          <svg viewBox="0 0 84 84">
+            <defs>
+              <linearGradient id="gaugeGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="60%" stop-color="#fbbf24" />
+                <stop offset="100%" stop-color="#ef4444" />
+              </linearGradient>
+            </defs>
+            <circle class="bg" cx="42" cy="42" r="35" />
+            <circle class="progress" id="gauge-progress" cx="42" cy="42" r="35" />
+          </svg>
+          <span class="value" id="gauge-value">0</span>
+        </div>
+
+        <div class="telemetry-cluster">
+          <div class="metric-box">
+            <span class="metric-label">Safety</span>
+            <span class="metric-value score-value" id="hud-score">0/100</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="metric-box">
+            <span class="metric-label">High-Risk: <strong id="hud-risks" class="risk-value">0</strong></span>
+            <span class="metric-value db-value" id="hud-db">30 dB</span>
+            <span class="metric-sub" id="hud-call-status">Call: -- dB</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="metric-box">
+            <span class="metric-label">Est. Fix Cost</span>
+            <span class="metric-value cost-value" id="hud-cost">₹0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top-Right Mode, ViewCube & Controls Popover Trigger -->
+    <div class="hud-right">
+      <div class="mode-switch glass-surface" role="group" aria-label="Workspace Mode">
+        <button type="button" id="mode-audit" class="mode-pill active" aria-pressed="true">3D Audit</button>
+        <button type="button" id="mode-map" class="mode-pill" aria-pressed="false">Map Room</button>
+        <button type="button" id="btn-walk-path" class="mode-pill" title="First-Person POV Walkthrough (P)">▶ POV</button>
+      </div>
+
+      <aside id="view-cube" class="view-cube glass-surface" aria-label="Camera Orientation Presets">
+        <button type="button" class="vc-btn active" data-vc="iso" title="3D Isometric Angle">3D</button>
+        <button type="button" class="vc-btn" data-vc="top" title="2D Top-Down Blueprint">2D</button>
+        <button type="button" class="vc-btn" data-vc="front" title="Front Elevation">FR</button>
+      </aside>
+
+      <button type="button" id="btn-controls" class="pill-toggle glass-surface icon-only" aria-expanded="false" aria-controls="controls-popover" title="Scene &amp; Acoustic Controls">
+        <span>⚙</span>
+      </button>
+      <button type="button" id="btn-help" class="pill-toggle glass-surface icon-only" aria-label="Shortcuts &amp; Help" title="Shortcuts &amp; Help (?)">
+        <span>?</span>
+      </button>
+    </div>
+
+    <!-- Sleek Floating Controls Popover (Keeps Main Canvas Uncluttered) -->
+    <aside id="controls-popover" class="controls-popover glass-surface hidden" aria-label="Environment and Audit Controls">
+      <div class="popover-row">
+        <span class="popover-label">Preset</span>
+        <select id="preset-select" class="hud-select" aria-label="Select Home Layout Preset">
+          <option value="0">Unmodified Home</option>
+          <option value="1">Partially Upgraded</option>
+          <option value="2">Tight Walker Corridor</option>
+        </select>
+      </div>
+      <div class="popover-row">
+        <span class="popover-label">Overlay</span>
+        <select id="overlay-select" class="hud-select" aria-label="Select 3D Overlay Mode">
+          <option value="risk">Risk Heatmap</option>
+          <option value="acoustic">Acoustic dB Waves</option>
+          <option value="lux">Night Lux Map</option>
+        </select>
+      </div>
+      <div class="popover-toggles">
+        <button type="button" id="toggle-night" class="pill-toggle active" aria-pressed="true"><span>2:00 AM</span></button>
+        <button type="button" id="toggle-walker" class="pill-toggle" aria-pressed="false"><span>Walker</span></button>
+        <button type="button" id="toggle-traffic" class="pill-toggle active" aria-pressed="true"><span>Traffic 80dB</span></button>
+        <button type="button" id="toggle-emergency" class="pill-toggle" aria-pressed="false"><span>Bath Call 68dB</span></button>
+        <button type="button" id="toggle-heatmap" class="pill-toggle active" aria-pressed="true"><span>Overlay On</span></button>
+      </div>
+      <div class="popover-toggles">
+        <button type="button" id="btn-undo" class="pill-toggle" disabled><span>Undo</span></button>
+        <button type="button" id="btn-compare" class="pill-toggle"><span>Compare</span></button>
+        <button type="button" id="btn-reset" class="pill-toggle"><span>Reset</span></button>
+      </div>
+    </aside>
+
+    <!-- Interactive Hover Glass Tooltip -->
+    <aside id="cell-tooltip" class="cell-tooltip glass-surface" role="status" aria-hidden="true">
+      <div class="tooltip-header">
+        <span id="tt-surface" class="tooltip-title">Wet Vitrified Tile</span>
+        <span id="tt-risk-badge" class="risk-badge med">High</span>
+        <span id="tt-coords" class="tooltip-coords">16, 11</span>
+      </div>
+      <div class="tooltip-metrics tooltip-metrics-3">
+        <div class="tt-stat">
+          <span class="tt-label">LIGHT</span>
+          <span id="tt-lux" class="tt-val">4 lx</span>
+        </div>
+        <div class="tt-stat">
+          <span class="tt-label">SOUND</span>
+          <span id="tt-db" class="tt-val">36 dB</span>
+        </div>
+        <div class="tt-stat">
+          <span class="tt-label">RISK</span>
+          <span id="tt-risk" class="tt-val">85%</span>
+        </div>
+      </div>
+      <div id="tt-fix" class="tooltip-fix">Place Anti-Skid Mat (₹350)</div>
+    </aside>
+
+    <!-- Action Feedback Toast -->
+    <div id="toast" class="toast glass-surface" role="status" aria-live="polite"></div>
+
+    <!-- Dismissible Onboarding Hint Pill -->
+    <div id="onboarding-hint" class="onboarding-hint glass-surface" role="note">
+      <span id="hint-text">Click glowing red tiles to install fixes • Press M to Map My Room • ? for shortcuts</span>
+      <button type="button" id="hint-dismiss" class="hint-dismiss" aria-label="Dismiss hint">×</button>
+    </div>
+
+    <!-- Bottom Dual-Mode Dock -->
+    <nav class="hud-bottom" id="hud-bottom" aria-label="Intervention and Blueprint Tools">
+      <div class="dock glass-surface">
+        <!-- Audit Mode Toolbar (Matches Mockup 1: Clean 6-7 Item Capsule) -->
+        <div id="dock-audit-view" class="dock-view">
+          <div class="tool-group" id="tool-buttons"></div>
+          <div class="action-group">
+            <button type="button" id="btn-optimize" class="action-btn primary-clay" title="Auto-Optimize Room (1-Click)" aria-label="Auto-Optimize Room">
+              <svg class="rail-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.3 4.3l2.1 2.1M13.6 13.6l2.1 2.1M15.7 4.3l-2.1 2.1M6.4 13.6l-2.1 2.1" stroke-linecap="round" />
+                <circle cx="10" cy="10" r="3" />
+              </svg>
+              <span class="btn-label">Auto-Optimize</span>
+            </button>
+            <button type="button" id="btn-checklist" class="action-btn accent-clay" title="Family Shopping List &amp; Billing" aria-label="Open Shopping List">
+              <svg class="rail-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="4" y="3" width="12" height="14" rx="2.5" />
+                <path d="M7.5 7.5h5M7.5 10.5h5M7.5 13.5h3" stroke-linecap="round" />
+              </svg>
+              <span class="btn-label">Shopping List</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Map My Room Mode Toolbar -->
+        <div id="dock-map-view" class="dock-view hidden">
+          <div class="map-templates">
+            <label class="map-section-label" for="map-layout-select">Room Layout Preset</label>
+            <select id="map-layout-select" class="map-select" aria-label="Choose Room Layout Preset">
+              <option value="standard">12×14 ft Standard (Right Bath)</option>
+              <option value="compact">10×10 ft Compact Suite</option>
+              <option value="leftbath">12×14 ft Left-Side Bath</option>
+              <option value="master">14×16 ft Master + Wide Bath</option>
+            </select>
+            <div class="action-row-3">
+              <button type="button" class="tpl-btn" data-tpl="standard">12×14</button>
+              <button type="button" class="tpl-btn" data-tpl="compact">10×10</button>
+              <button type="button" class="tpl-btn" data-tpl="leftbath">Left Bath</button>
+            </div>
+          </div>
+
+          <div class="map-select-group">
+            <label class="map-section-label" for="map-brush-select">Paint Room Element</label>
+            <select id="map-brush-select" class="map-select" aria-label="Select Room Element to Paint"></select>
+            <div id="map-brush-hint" class="map-brush-hint">Click &amp; drag on grid to paint</div>
+          </div>
+
+          <div class="tool-group brush-grid" id="brush-buttons"></div>
+
+          <div class="action-group">
+            <div class="action-row-2">
+              <button type="button" id="btn-camera-scan" class="action-btn accent-clay" title="Use device camera or room photo to roughly map your room">
+                Camera Scan
+              </button>
+              <button type="button" id="btn-fab-import" class="action-btn ghost-clay" title="Load lightweight .GLB 3D components from Epic Games Fab / Unreal Engine">
+                Fab .GLB
+              </button>
+            </div>
+            <button type="button" id="btn-done-mapping" class="action-btn primary-clay">
+              Done → 3D Audit
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Bottom Floating Dimension Pill (Outside .dock so backdrop-filter never traps fixed positioning) -->
+    <div id="map-dimension-bar" class="dimension-bar glass-surface hidden" aria-label="Room Dimensions and Wave Density">
+      <label class="dim-control">
+        <span>Bath Side</span>
+        <select id="map-bath-side" class="hud-select">
+          <option value="0">Right</option>
+          <option value="1">Left</option>
+        </select>
+      </label>
+      <label class="dim-control">
+        <span>Room W</span>
+        <input id="map-bed-w" type="range" min="12" max="17" value="15" />
+        <span id="map-bed-w-val">15</span>
+      </label>
+      <label class="dim-control">
+        <span>Door Y</span>
+        <input id="map-door-y" type="range" min="4" max="18" value="11" />
+        <span id="map-door-y-val">11</span>
+      </label>
+      <label class="dim-control">
+        <span>Wave</span>
+        <input id="map-wave-density" type="range" min="1.2" max="4.5" step="0.1" value="2.6" />
+      </label>
+      <button type="button" id="btn-generate-room" class="action-btn ghost-clay">
+        Apply Size
+      </button>
+    </div>
+
+    <!-- Top-Right ViewCube Quick-Snap Widget -->
+    <aside id="view-cube" class="view-cube glass-surface" aria-label="Camera Orientation Presets">
+      <button type="button" class="vc-btn active" data-vc="iso" title="3D Isometric Angle">3D</button>
+      <button type="button" class="vc-btn" data-vc="top" title="2D Top-Down Blueprint">2D</button>
+      <button type="button" class="vc-btn" data-vc="front" title="Front Elevation">FR</button>
+    </aside>
+
+    <!-- First-Person POV AR Reticle Overlay (Matches Mockup) -->
+    <div id="pov-reticle" class="pov-reticle hidden" aria-hidden="true">
+      <div class="pov-header-bar glass-surface">
+        <span class="pov-header-title">SAFESTEP 3D · FIRST-PERSON POV &amp; LIDAR SCANNER</span>
+        <div class="pov-header-pills">
+          <span class="pov-time-pill">02:00 AM</span>
+          <span class="pov-lidar-pill">LIDAR ACTIVE</span>
+          <div class="pov-ba-switch" role="group" aria-label="Before or After Fixes POV">
+            <button type="button" id="pov-btn-before" class="pov-ba-btn">Before</button>
+            <button type="button" id="pov-btn-after" class="pov-ba-btn active">After</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pov-left-telemetry">
+        <div>SCANNING POV</div>
+        <div class="pov-amber">STABILIZED</div>
+        <div id="pov-range-text">RANGE: 2.4m</div>
+      </div>
+
+      <div class="pov-top-bar">
+        <div class="pov-compass-ticks"></div>
+      </div>
+      <div class="pov-center-crosshair"></div>
+      <div class="pov-corner tl"></div>
+      <div class="pov-corner tr"></div>
+      <div class="pov-corner bl"></div>
+      <div class="pov-corner br"></div>
+    </div>
+
+    <!-- Live First-Person POV Callout HUD (Right Card) -->
+    <aside id="pov-callout" class="pov-callout glass-surface hidden" role="status" aria-live="polite">
+      <div class="pov-callout-top">
+        <span id="pov-badge" class="pov-badge">POV</span>
+      </div>
+      <div id="pov-title" class="pov-title">Motion Night Light • ₹250</div>
+      <div id="pov-detail" class="pov-detail">Night Fall Risk -45%</div>
+      <div class="pov-progress-track">
+        <div id="pov-progress-bar" class="pov-progress-fill"></div>
+      </div>
+      <button type="button" id="btn-stop-pov" class="pov-exit-pill" aria-label="Exit POV Walkthrough">Exit POV</button>
+    </aside>
+
+    <!-- Camera Room Scanner Drawer -->
+    <div id="scanner-modal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-card scanner-card glass-surface" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+        <div class="modal-head">
+          <div>
+            <div class="modal-eyebrow">CAMERA-TO-3D BLUEPRINT</div>
+            <h2 id="scanner-title" class="modal-title">Rough Room Scanner</h2>
+          </div>
+          <button type="button" id="scanner-close" class="modal-close" aria-label="Close camera scanner">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="help-lead">
+          Point your camera from above or upload a room photo. SafeStep samples walls, open floor, and bright window zones into a live 24×24 3D model you can refine with brushes.
+        </p>
+
+        <div class="scanner-grid-wrap">
+          <div class="scanner-viewport">
+            <video id="scanner-video" autoplay playsinline muted></video>
+            <img id="scanner-preview-img" class="hidden" alt="Uploaded room preview" />
+            <div class="scanner-reticle" aria-hidden="true"></div>
+            <div id="scanner-status" class="scanner-status">Initializing camera…</div>
+          </div>
+          <div class="scanner-bp-box">
+            <div class="map-section-label">Detected 24×24 Blueprint</div>
+            <canvas id="scanner-preview-grid" width="168" height="168"></canvas>
+            <label class="dim-control" style="margin-top:6px;">
+              <span>Detail</span>
+              <input id="scanner-sensitivity" type="range" min="0.6" max="1.4" step="0.1" value="1.0" />
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer scanner-actions">
+          <label class="action-btn ghost-clay file-upload-btn">
+            Upload Photo
+            <input id="scanner-file-input" type="file" accept="image/*" hidden />
+          </label>
+          <button type="button" id="btn-capture-scan" class="action-btn primary-clay">
+            Capture &amp; Map to 3D
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fab / Unreal Engine / Unity / Free Web .GLB Importer Modal -->
+    <div id="fab-modal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-card scanner-card glass-surface" role="dialog" aria-modal="true" aria-labelledby="fab-modal-title">
+        <div class="modal-head">
+          <div>
+            <div class="modal-eyebrow">FREE 3D ASSETS · FAB · UNREAL · UNITY · CC0</div>
+            <h2 id="fab-modal-title" class="modal-title">Import Free 3D Room Objects (.GLB / .GLTF)</h2>
+          </div>
+          <button type="button" id="fab-close" class="modal-close" aria-label="Close Fab importer">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="help-lead">
+          Download any free <code>.glb</code> / <code>.gltf</code> furniture model from the free libraries below and drop it into your room — SafeStep auto-centers &amp; scales it to your mapped footprint at 60 FPS.
+        </p>
+
+        <div class="fab-sources-grid" aria-label="Free 3D Model Sources">
+          <a class="fab-source-chip" href="https://www.fab.com/search?q=bedroom+furniture&is_free=1&asset_formats=glb" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2l7 4v8l-7 4-7-4V6l7-4z"/><path d="M10 10l7-4M10 10v8M10 10L3 6"/></svg>
+            <span><strong>Epic Fab / Unreal</strong><small>Free .GLB Filter</small></span>
+          </a>
+          <a class="fab-source-chip" href="https://assetstore.unity.com/?free=true&q=bedroom" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7 9l3-2 3 2v4l-3 2-3-2V9z"/></svg>
+            <span><strong>Unity Asset Store</strong><small>Free Bedroom Packs</small></span>
+          </a>
+          <a class="fab-source-chip" href="https://poly.pizza/explore/Furniture" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M6 12l4-6 4 6H6z"/></svg>
+            <span><strong>Poly Pizza (CC0)</strong><small>Instant Free .GLB</small></span>
+          </a>
+          <a class="fab-source-chip" href="https://quaternius.com/packs/ultimaterooms.html" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10l7-6 7 6v7H3v-7z"/><path d="M8 17v-5h4v5"/></svg>
+            <span><strong>Quaternius (CC0)</strong><small>Free Room Packs</small></span>
+          </a>
+          <a class="fab-source-chip" href="https://sketchfab.com/features/free-3d-models" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2l6 3.5v7L10 16l-6-3.5v-7L10 2z"/><circle cx="10" cy="10" r="2.2"/></svg>
+            <span><strong>Sketchfab Free</strong><small>Free .glTF / .GLB</small></span>
+          </a>
+        </div>
+
+        <div class="dimension-bar" style="margin-bottom: 16px;">
+          <label class="dim-control">
+            <span>Target Slot</span>
+            <select id="fab-slot-select" class="hud-select">
+              <option value="bed">Bed Component</option>
+              <option value="commode">Commode / Bath Component</option>
+            </select>
+          </label>
+          <button type="button" id="btn-fab-reset" class="action-btn ghost-clay">
+            Reset Slot
+          </button>
+        </div>
+
+        <div class="modal-footer">
+          <label class="action-btn primary-clay file-upload-btn">
+            Choose .GLB / .GLTF File
+            <input id="fab-file-input" type="file" accept=".glb,.gltf" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Family Hardware Shopping Checklist Modal -->
+    <div id="checklist-modal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-card glass-surface" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head">
+          <div>
+            <div class="modal-eyebrow">Family Hardware Checklist · UN SDG 3 &amp; 11 Safe Aging</div>
+            <h2 id="modal-title" class="modal-title">Itemized Home Safety Plan</h2>
+          </div>
+          <button type="button" id="modal-close" class="modal-close" aria-label="Close shopping list modal">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-summary-bar" id="modal-summary-bar"></div>
+          <div class="checklist-table-wrap">
+            <table class="checklist-table">
+              <thead>
+                <tr>
+                  <th>Modification Item</th>
+                  <th>Qty</th>
+                  <th>Unit (₹)</th>
+                  <th>Subtotal (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="checklist-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-copy-whatsapp" class="action-btn primary-clay">
+            Copy for WhatsApp
+          </button>
+          <button type="button" id="btn-print" class="action-btn ghost-clay">
+            Print Guide
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How It Works & Keyboard Shortcuts Modal -->
+    <div id="help-modal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-card glass-surface" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+        <div class="modal-head">
+          <div>
+            <div class="modal-eyebrow">How It Works &amp; Shortcuts</div>
+            <h2 id="help-modal-title" class="modal-title">SafeStep 3D Controls</h2>
+          </div>
+          <button type="button" id="help-modal-close" class="modal-close" aria-label="Close shortcuts modal">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p class="help-lead">
+            Switch to <strong>Map My Room</strong> (<code>M</code>) to resize or paint your own walls, bed, commode,
+            and street windows in 2D top-down view. Then return to <strong>3D Safety Audit</strong> to place fixes and
+            inspect night-time <code>lux</code>, <code>dB</code> acoustics, and fall risk.
+          </p>
+
+          <div class="shortcut-grid">
+            <div class="shortcut-row"><kbd>1</kbd>–<kbd>5</kbd><span>Select Safety / Acoustic Tool</span></div>
+            <div class="shortcut-row"><kbd>M</kbd><span>Toggle 3D Audit / Map My Room</span></div>
+            <div class="shortcut-row"><kbd>N</kbd><span>Toggle 2:00 AM / Daylight</span></div>
+            <div class="shortcut-row"><kbd>H</kbd><span>Toggle Overlay Visibility</span></div>
+            <div class="shortcut-row"><kbd>Ctrl+Z</kbd><span>Undo Last Placement</span></div>
+            <div class="shortcut-row"><kbd>Esc</kbd><span>Close Active Modal</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
