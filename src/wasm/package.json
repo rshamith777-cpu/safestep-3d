@@ -1,0 +1,16 @@
+{
+  "name": "wasm-safety",
+  "type": "module",
+  "description": "SafeStep 3D Rust/WebAssembly spatial fall-risk and night-lighting physics engine",
+  "version": "0.1.0",
+  "files": [
+    "wasm_safety_bg.wasm",
+    "wasm_safety.js",
+    "wasm_safety.d.ts"
+  ],
+  "main": "wasm_safety.js",
+  "types": "wasm_safety.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
