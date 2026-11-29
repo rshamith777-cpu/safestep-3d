@@ -30,9 +30,9 @@ Over 70% of domestic falls among elderly parents in India happen along the **bed
 
 ---
 
-## Live Application Preview
+## Spatial Risk, Night-Lighting & Acoustic Twin
 
-![SafeStep 3D Live Application](docs/images/app-preview.png)
+![SafeStep 3D Spatial & Acoustic Digital Twin](docs/images/spatial-acoustic-twin.jpg)
 
 ---
 
